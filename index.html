@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>LPC | Rethinking Humanoid Proprioceptive Conditioning in Vision-Language-Action Models</title>
+  <meta name="description" content="Latent Proprioceptive Conditioning teaches humanoid planners to infer body pose from vision. Explore simulation examples and results across three VLA backbones.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" as="image" href="assets/pose-mismatch.jpg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="settings.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 4v16M18 4v16M2 9h4M2 15h4m12-6h4m-4 6h4M6 12h12"/></symbol>
+  <symbol id="scheme" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+  <symbol id="images" viewBox="0 0 24 24"><rect x="6" y="3" width="15" height="15" rx="2"/><circle cx="11" cy="8" r="1.5"/><path d="m6 16 5-4 3 2 4-4 3 3M2 7v12a3 3 0 0 0 3 3h12"/></symbol>
+  <symbol id="graph" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5M9 21H4a1 1 0 0 1-1-1v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3 3V7"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></symbol>
+</svg>
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+<header class="header">
+  <div class="container bar">
+    <a class="brand" href="#overview" aria-label="LPC"><img src="assets/mark.svg" alt="" width="38" height="38">LPC</a>
+    <nav id="nav" aria-label="Page sections" data-label-zh="页面章节">
+      <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+      <a href="#motivation" data-zh="动机">Motivation</a>
+      <a href="#method" data-zh="方法">Method</a>
+      <a href="#results" data-zh="实验结果">Results</a>
+      <a href="#analysis" data-zh="分析">Analysis</a>
+      <a href="#demos" data-zh="演示">Demos</a>
+      <a href="#gallery" data-zh="图库">Figures</a>
+    </nav>
+    <div class="options">
+      <button class="language" type="button" id="language" aria-label="切换至中文" data-label-zh="Switch to English"><svg class="icon"><use href="#globe"/></svg><span data-zh="English">中文</span></button>
+      <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-label-zh="菜单"><svg class="icon"><use href="#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section id="overview" aria-labelledby="title">
+    <div class="cover">
+      <div class="cover-copy">
+        <p class="monogram" lang="en"><b>LPC</b><i>Latent Proprioceptive Conditioning</i></p>
+        <h1 id="title" lang="en">Rethinking Humanoid <em>Proprioceptive Conditioning</em> <span>in Vision-Language-Action Models</span></h1>
+        <p class="lede" data-zh="人形机器人能否只看一张图，就知道自己的双手在哪里？我们让规划器在训练时学习身体姿态，执行时凭第一视角图像和语言指令规划动作。">Can a humanoid tell where its hands are from a single image? We teach the planner body pose during training so it can act on vision and language alone.</p>
+        <div class="resources">
+          <a href="#results" class="btn primary"><svg class="icon"><use href="#graph"/></svg><span data-zh="实验结果">Results</span></a>
+          <a class="btn resource" id="paper-link" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>arXiv</a>
+          <a class="btn resource" id="code-link" aria-disabled="true">
+            <svg class="service" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.24.8-.55v-2.13c-3.2.7-3.87-1.37-3.87-1.37-.52-1.32-1.28-1.67-1.28-1.67-1.04-.71.08-.7.08-.7 1.16.09 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.95.1-.75.41-1.25.74-1.54-2.55-.29-5.23-1.28-5.23-5.66 0-1.26.45-2.28 1.19-3.09-.12-.29-.51-1.46.12-3.04 0 0 .96-.3 3.15 1.18a11 11 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.81 1.19 1.83 1.19 3.09 0 4.4-2.69 5.36-5.25 5.65.41.36.78 1.06.78 2.15v3.12c0 .31.2.66.8.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
+            <span>GitHub<small data-zh="即将开放">Coming soon</small></span>
+          </a>
+          <a class="btn resource" id="hf-link" aria-disabled="true"><span class="service" aria-hidden="true">🤗</span><span>Hugging Face<small data-zh="即将开放">Coming soon</small></span></a>
+        </div>
+      </div>
+      <button class="center-shot" type="button" aria-label="Enlarge selected view" data-label-zh="放大当前画面">
+        <img id="main-image" src="assets/pose-mismatch.jpg" width="1333" height="749" alt="Pose mismatch" fetchpriority="high">
+        <span class="zoom-mark"><svg class="icon"><use href="#expand"/></svg></span>
+      </button>
+    </div>
+    <div class="reel">
+      <div class="container reel-inner">
+        <div class="filmstrip" role="group" aria-label="Simulation views" data-label-zh="仿真画面">
+          <button type="button" class="still" aria-pressed="true"><img src="assets/pose-mismatch.jpg" alt="Pose mismatch"></button>
+          <button type="button" class="still"><img src="assets/basket.jpg" alt="Box placement"></button>
+          <button type="button" class="still"><img src="assets/drawer.jpg" alt="Drawer opening"></button>
+          <button type="button" class="still"><img src="assets/box.jpg" alt="Two-handed grasp"></button>
+          <button type="button" class="still"><img src="assets/counter.jpg" alt="Reaching"></button>
+        </div>
+        <div class="shotcaption"><span id="shot-index">01 / 05</span><span id="scene-name" aria-live="polite"></span></div>
+        <div class="shot-controls">
+          <button type="button" aria-label="Previous view" data-label-zh="上一幅" id="shot-prev"><svg class="icon" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button type="button" aria-label="Next view" data-label-zh="下一幅" id="shot-next"><svg class="icon" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="container" id="film-block" hidden>
+      <h2 data-zh="项目视频">Project video</h2>
+      <video id="film-player" controls playsinline preload="metadata"></video>
+    </div>
+    <article class="container synopsis" id="summary">
+      <p class="eyebrow" data-zh="研究概览">Overview</p>
+      <h2 data-zh="机器人什么时候需要知道自己的姿态？">When does a humanoid need joint feedback?</h2>
+      <div class="abstract-text">
+        <p data-zh="想把罐子放进篮子，机器人既要看清篮口，也要知道手离篮口还有多远。关节传感器提供的这种身体位置信息称为本体感知。示范动作通常很平滑，规划器容易学会沿着当前关节运动继续走。一旦物体换了位置，或关节读数出现偏差，这条捷径就可能让手错过目标。">To drop a can into a basket, a humanoid must locate both the rim and its hand. Joint sensors help it sense its own body, a faculty called proprioception. In smooth demonstrations, a planner can often predict the next movement by continuing the current one. That shortcut can fail when the basket moves or a joint sensor drifts.</p>
+        <p data-zh="我们把规划与控制分开。潜在本体感知条件化（LPC）用示范中的全身运动来监督视觉–语言–动作模型。部署后，规划器只根据图像与指令生成一段动作，底层全身控制器仍读取实时关节状态，维持平衡并跟踪动作。这样既保留了姿态学习信号，又切断了关节误差直接传入规划器的路径。">We separate planning from control. Latent Proprioceptive Conditioning (LPC) uses whole-body motion from demonstrations to supervise a vision-language-action model. At deployment the planner predicts a sequence of actions from an image and an instruction. The whole-body controller still reads live joint angles to balance and track that sequence. This keeps a direct sensor error out of the planner while preserving feedback for control.</p>
+      </div>
+      <div class="highlights">
+        <a id="layout-link" href="#tasks"><b>+8.33 <small data-zh="个百分点">pp</small></b><span data-zh="强布局随机化下，Ψ₀ 比显式状态基线提高的成功率">Gain over explicit state on randomized SIMPLE layouts (Ψ₀, L2)</span></a>
+        <a id="results-link" href="#results"><b>+18.43 <small data-zh="个百分点">pp</small></b><span data-zh="S2 复合噪声下，π₀.₅ 比显式状态基线提高的成功率">Gain over explicit state under composite joint noise (π₀.₅, S2)</span></a>
+        <a href="#reconstruction"><b>1.64 <small data-zh="厘米">cm</small></b><span data-zh="从 Ψ₀ 最后一层特征重建手腕位置的平均三维误差">Mean 3D wrist error decoded from the final layer of Ψ₀</span></a>
+      </div>
+    </article>
+  </section>
+
+  <section class="section shade" id="motivation" aria-labelledby="motivation-title">
+    <div class="container">
+      <p class="eyebrow" data-zh="问题背景">Motivation</p>
+      <h2 id="motivation-title" data-zh="目标就在眼前，手为什么会抓空？">Why miss a grasp when the target is in view?</h2>
+      <p class="opening" data-zh="在仿真中，我们保持相机画面清晰，只扰动关节读数。下图对比两种失败。短时干扰让双手在快要接触物体时抖动，持续偏差则把手引向一个错误的位置。">In simulation, we perturb the joint readings while keeping the camera feed clear. The two sequences below show how timing matters. Brief disturbances make both hands shake just before contact. A persistent bias sends the hand toward the wrong location.</p>
+      <figure class="plate">
+        <button type="button" class="figure-button" data-open-gallery="jitter"><img src="assets/jitter.jpg" width="1800" height="722" loading="lazy" alt="Two trials showing hand jitter and a missed grasp" data-alt-zh="两次仿真实验分别出现手部抖动和抓取偏移"><span class="expand-icon"><svg class="icon"><use href="#expand"/></svg></span></button>
+        <figcaption><b data-zh="图 3">Fig. 3</b> <span data-zh="上排双手在 2.10 至 6.00 秒间持续抖动。下排紫色虚影是无噪声时的参考位置，4.56 秒时手已经偏离，15.98 秒时机器人后退。">Top row, the hands tremble from 2.10 to 6.00 s. Below, the violet outline marks the clean reference grasp. The hand has drifted off target by 4.56 s and retreats at 15.98 s.</span></figcaption>
+      </figure>
+      <div class="noise-study" id="noise-study">
+  <div class="noise-top">
+    <h3 data-zh="关节读数失真时，显式状态规划器还能完成多少任务？">How does joint noise affect an explicit-state planner?</h3>
+    <div class="noise-picker" role="group" aria-labelledby="noise-label">
+      <span id="noise-label" data-zh="噪声强度">Severity</span>
+      <button type="button" aria-pressed="false">S1</button>
+      <button type="button" aria-pressed="true">S2</button>
+      <button type="button" aria-pressed="false">S3</button>
+      <button type="button" aria-pressed="false">S4</button>
+    </div>
+  </div>
+  <p class="noise-intro" data-zh="在 SIMPLE 的 12 项仿真任务中，Ψ₀ 的显式状态规划器与底层全身控制器读取同一组受扰关节信号。实验分别施加五种扰动，再测试五种扰动共同出现时的表现。">Across 12 simulated SIMPLE tasks, the explicit-state Ψ₀ planner and the whole-body controller receive the same corrupted joint readings. We test each disturbance separately and then combine all five.</p>
+  <div class="noise-grid">
+    <figure>
+      <figcaption>
+        <b id="noise-chart-title" data-zh="任务成功率">Task success rate</b>
+        <span class="noise-ref" data-zh="无噪声 61.56%">Clean 61.56%</span>
+      </figcaption>
+      <table aria-labelledby="noise-chart-title">
+        <tbody id="noise-rows"></tbody>
+      </table>
+    </figure>
+    <div class="noise-finding">
+      <div aria-live="polite" aria-atomic="true">
+        <b class="noise-condition" id="noise-condition"></b>
+        <div class="noise-outcome"><strong id="noise-pct"></strong><span id="noise-drop"></span></div>
+        <p id="noise-reading"></p>
+      </div>
+      <p class="noise-order" data-zh="仿真器先加入固定零偏、线性增长的温漂和逐步采样的高斯噪声，再延迟传输。若触发丢包，接下来两步沿用最近一次有效读数。">The simulator adds a fixed offset, a linear drift and fresh Gaussian noise at each step. It then delays transmission. Each packet-loss event holds the last valid reading for two steps.</p>
+    </div>
+  </div>
+  <div class="noise-foot">
+    <div class="noise-sample" data-zh="表 II、VIII · 无噪声与各级复合噪声每组 5 个随机种子、1,800 回合。各级单项扰动每组 3 个种子、1,080 回合。">Tables II and VIII · Clean and each composite setting use 5 seeds and 1,800 episodes each. Each single disturbance at each severity uses 3 seeds and 1,080 episodes.</div>
+    <div class="noise-links">
+      <button type="button" class="text-link" data-open-gallery="noise"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span data-zh="噪声模型">Noise models</span></button>
+      <button type="button" class="text-link" data-open-gallery="severity"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span data-zh="完整曲线">All curves</span></button>
+    </div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section class="section" id="method" aria-labelledby="method-title">
+    <div class="container">
+      <p class="eyebrow" data-zh="研究方法">Method</p>
+      <h2 id="method-title" data-zh="用姿态教会规划器理解图像">Teaching the planner to read pose from vision</h2>
+      <p class="opening" data-zh="如果直接删掉关节输入，机器人会失去多少身体信息？在 SIMPLE 双手任务中，Ψ₀ 的成功率从 57.78% 降至 41.11%。LPC 把姿态变成训练目标，成功率达到 62.22%。部署时它和纯视觉基线看到的输入完全相同。">What happens if we simply drop joint readings? On bimanual SIMPLE tasks, success with Ψ₀ falls from 57.78% to 41.11%. Giving the model a pose target during training brings success to 62.22%. At test time, LPC sees exactly the same inputs as the vision-only baseline.</p>
+      <figure class="plate">
+        <button class="figure-button" type="button" data-figure="method"><img loading="lazy" src="assets/method.png" width="2520" height="1111" alt="Five ways to condition the planner on body pose" data-alt-zh="向规划器提供姿态信息的五种方法"><span class="expand-icon"><svg class="icon"><use href="#expand"/></svg></span></button>
+        <figcaption><b data-zh="图 5">Fig. 5</b> <span data-zh="上排比较原始状态与 ARDY 编码，下排展示五种使用姿态信息的方式。最右侧的流匹配分支仅在训练时启用。">The top row compares raw state with an ARDY motion code. The bottom row shows five ways to use pose. The auxiliary flow-matching branch at the far right runs only during training.</span></figcaption>
+      </figure>
+      <div class="steps">
+        <div><h3 data-zh="离线提取姿态">Encode demonstrations</h3><p data-zh="把 G1 的 34 个关节和根节点的全局运动轨迹交给冻结的 ARDY 编码器。每帧缓存一个 128 维向量，用作该时刻的姿态目标。">A frozen ARDY encoder reads the G1’s 34 joint trajectories and global root motion. We cache one 128-dimensional vector per frame as the target for that instant.</p></div>
+        <div><h3 data-zh="共享动作专家">Share the Action Expert</h3><p data-zh="图像和指令只编码一次。动作专家先学习预测动作序列，再用同一组参数对当前姿态编码做流匹配。辅助分支只用一个词元。">We encode the image and instruction once. The Action Expert learns to denoise an action sequence, then reuses its weights for a second pass on a single token representing the current pose.</p></div>
+        <div><h3 data-zh="部署时移除辅助分支">Keep the original action path</h3><p data-zh="部署时去掉辅助投影和第二次计算，无需在线运行 ARDY。单帧指的是姿态监督的时间范围，规划器依然可以预测多步动作。">At deployment we remove both auxiliary projections and the second pass. ARDY never runs online. A single frame defines the pose target, while the planner can still generate many actions at once.</p></div>
+      </div>
+      <details class="fold">
+        <summary data-zh="训练目标与损失权重">Training objective and loss weights</summary>
+        <div class="math-copy">
+          <p data-zh="当前姿态目标为 zₜ。令 ε 为 128 维标准高斯噪声，τ 和主动作分支共用同一个流匹配时间步，cₜ 为图像和指令的联合特征。辅助分支学习从噪声指向目标的速度。">For target zₜ, draw a 128-dimensional standard Gaussian sample ε. The two passes share a flow time τ and image–language context cₜ. The auxiliary pass estimates the velocity from noise to the target.</p>
+          <div class="formula"><span><i>x</i><sub>τ</sub> = (1 − τ) ε + τ <i>z</i><sub>t</sub></span><span>ℒ<sub>LPC</sub> = 𝔼 ‖ <i>v</i><sub>θ</sub>(<i>x</i><sub>τ</sub>, τ, <i>c</i><sub>t</sub>) − (<i>z</i><sub>t</sub> − ε) ‖²</span><span>ℒ<sub>total</sub> = ℒ<sub>action</sub> + λ ℒ<sub>LPC</sub></span></div>
+          <p data-zh="λ 平衡动作预测与姿态监督。Ψ₀ 使用 1.0，π₀.₅ 与 GR00T N1.6 使用 0.1。每种主干的优化器、学习率计划、批量大小和训练预算与各自的显式基线相同。见论文第 V-C 节和附录 A。">The weight λ balances pose supervision against action prediction. We use 1.0 on Ψ₀ and 0.1 on π₀.₅ and GR00T N1.6. Each model keeps the optimizer, learning-rate schedule, batch size and training budget of its explicit-state baseline. See Section V-C and Appendix A.</p>
+        </div>
+      </details>
+      <div class="study-break" id="design">
+        <h3 data-zh="同一个姿态编码，放在哪里最有效？">Where does the same motion code help most?</h3>
+        <p data-zh="我们在 Ψ₀ 上固定预训练权重、示范数据、动作表示、控制器和训练预算，只改变提供姿态的方式与表示。把实时输入从 32 维原始状态换成 128 维编码，成功率从 61.56% 降到 59.11%。将同一种编码用于单帧训练监督，成功率则达到 64.22%。">Across 11 designs on Ψ₀, we hold the initialization, demonstrations, action space, controller and training budget fixed. Replacing the raw state with an ARDY code as a live input lowers success from 61.56% to 59.11%. Using that code as a single-frame training target reaches 64.22%.</p>
+      </div>
+      <div class="study-split">
+        <div class="study-matrix">
+          <table class="data-table">
+            <caption data-zh="表 III · SIMPLE 无噪声成功率（%）">Table III · Clean SIMPLE success (%)</caption>
+            <thead><tr><th scope="col" data-zh="条件化方式">Conditioning</th><th scope="col" data-zh="原始 32 维">Raw 32-D</th><th scope="col" data-zh="编码 128 维">ARDY 128-D</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-zh="纯视觉">Vision-only</th><td colspan="2">55.22</td></tr>
+              <tr><th scope="row" data-zh="实时输入">Live input</th><td>61.56</td><td>59.11</td></tr>
+              <tr><th scope="row" data-zh="查询回归">Query regression</th><td>61.83</td><td>61.89</td></tr>
+              <tr><th scope="row" data-zh="第 4 层特征对齐">Layer 4 alignment</th><td>60.56</td><td>63.17</td></tr>
+              <tr class="selected"><th scope="row" data-zh="单帧流匹配">Flow matching · 1 frame</th><td>62.61</td><td><strong>64.22</strong> <small>LPC</small></td></tr>
+              <tr><th scope="row" data-zh="30 帧流匹配 + RTC">30 frames + RTC</th><td>61.94</td><td>64.50</td></tr>
+            </tbody>
+          </table>
+          <p class="fine" data-zh="纯视觉基线只依赖图像与指令。32 维原始状态包含 14 个手指、14 个手臂、3 个腰部关节角和 1 个基座高度指令。">Vision-only uses the image and instruction alone. The raw state contains 14 finger, 14 arm and 3 waist angles plus one base-height command.</p>
+        </div>
+        <div class="argument">
+          <h4 data-zh="为什么选择单帧？">Why a single frame?</h4>
+          <p data-zh="查询回归让模型用一个可学习的查询预测姿态，特征对齐则要求第 4 层特征与姿态匹配。流匹配沿用动作专家熟悉的去噪过程。">A learned query predicts pose directly. Alignment fits pose to the fourth layer’s features. Flow matching lets the Action Expert use the same denoising operation that it already uses for actions.</p>
+          <p data-zh="30 帧监督配合实时动作分块（RTC）时，总体高出 0.28 个百分点。但在强随机布局 L2 上，单帧以 57.83% 领先于 55.33%，且不依赖特定的动作块长度或 RTC。">The 30-frame target with real-time chunking (RTC) leads by 0.28 percentage points overall. On the most randomized layouts, single-frame LPC wins 57.83% to 55.33% and works independently of chunk length or RTC.</p>
+        </div>
+      </div>
+      <details class="fold">
+        <summary data-zh="消融实验 · 正则化、目标空间与监督时域">Ablations on regularization, target space and time horizon</summary>
+        <p data-zh="即使保留实时输入，训练中随机屏蔽部分读数或加入噪声也有帮助。把同一 ARDY 编码解码成 413 维运动学特征，监督效果反而变差。将目标向后移 10 步有利于熟悉的布局，却降低了 L2 的表现。">Masking or perturbing live inputs during training helps the explicit baseline. Decoding the same ARDY code into 413 kinematic features makes a weaker supervision target. Asking for the pose ten steps ahead helps on familiar layouts but hurts on L2.</p>
+        <table class="data-table"><caption data-zh="表 IV · Ψ₀ 在 SIMPLE 的无噪声成功率（%）">Table IV · Clean SIMPLE success for Ψ₀ (%)</caption><thead><tr><th scope="col" data-zh="方案">Variant</th><th scope="col" data-zh="L0">L0</th><th scope="col" data-zh="L1">L1</th><th scope="col" data-zh="L2">L2</th><th scope="col" data-zh="总体">Overall</th></tr></thead><tbody>
+<tr><th scope="row" data-zh="显式状态">Explicit state</th><td>67.33</td><td>67.83</td><td>49.50</td><td>61.56</td></tr>
+<tr><th scope="row" data-zh="显式状态，屏蔽 25%">State with 25% masking</th><td>66.67</td><td>68.33</td><td>55.83</td><td>63.61</td></tr>
+<tr><th scope="row" data-zh="显式状态，加高斯噪声（σ = 0.05）">State with Gaussian noise (σ = 0.05)</th><td>66.33</td><td>69.17</td><td>55.50</td><td>63.67</td></tr>
+<tr><th scope="row" data-zh="原始 32 维，单帧">Raw 32-D · 1 frame</th><td>67.67</td><td>66.83</td><td>53.33</td><td>62.61</td></tr>
+<tr><th scope="row" data-zh="原始 32 维，30 帧 + RTC">Raw 32-D · 30 frames + RTC</th><td>67.00</td><td>66.00</td><td>52.83</td><td>61.94</td></tr>
+<tr><th scope="row" data-zh="解码 413 维，单帧">Decoded 413-D · 1 frame</th><td>66.00</td><td>66.17</td><td>52.17</td><td>61.44</td></tr>
+<tr><th scope="row" data-zh="解码 413 维，30 帧 + RTC">Decoded 413-D · 30 frames + RTC</th><td>65.00</td><td>65.00</td><td>50.50</td><td>60.17</td></tr>
+<tr class="selected"><th scope="row" data-zh="LPC，当前帧">LPC · current frame</th><td>68.17</td><td>66.67</td><td>57.83</td><td>64.22</td></tr>
+<tr><th scope="row" data-zh="潜变量，向前预测 10 步">Latent · 10 steps ahead</th><td>69.83</td><td>66.00</td><td>55.67</td><td>63.83</td></tr>
+<tr><th scope="row" data-zh="潜变量，15 帧 + RTC">Latent · 15 frames + RTC</th><td>66.00</td><td>65.17</td><td>51.83</td><td>61.00</td></tr>
+<tr><th scope="row" data-zh="潜变量，30 帧无前缀">Latent · 30 frames, no prefix</th><td>68.67</td><td>67.00</td><td>52.67</td><td>62.78</td></tr>
+<tr><th scope="row" data-zh="潜变量，30 帧无前缀，独立 τ">Latent · 30 frames, no prefix, independent τ</th><td>65.33</td><td>66.83</td><td>53.17</td><td>61.78</td></tr>
+<tr><th scope="row" data-zh="潜变量，30 帧 + RTC">Latent · 30 frames + RTC</th><td>69.83</td><td>68.33</td><td>55.33</td><td>64.50</td></tr>
+</tbody></table>
+        <p class="fine" data-zh="每个布局等级汇总 600 回合。前缀指实时动作分块（RTC）使用的已知动作前缀，独立 τ 指各帧分别采样流时间步。">Each layout level pools 600 episodes. The prefix is the known part of a chunk in RTC. Independent τ samples a different flow time for each frame.</p>
+        <button type="button" class="text-link" data-open-gallery="rank"><svg class="icon"><use href="#expand"/></svg><span data-zh="图 17 · 查看目标空间的方差分布">Fig. 17 · Compare variance across target spaces</span></button>
+      </details>
+    </div>
+  </section>
+  <section class="section shade results" id="results" aria-labelledby="results-title">
+    <div class="container">
+      <p class="eyebrow" data-zh="实验结果">Results</p>
+      <h2 id="results-title" data-zh="三种主干模型的任务成功率">Task success across three backbones</h2>
+      <p class="opening" data-zh="对每个主干，我们保留它原来的动作表示、执行时域和底层控制器。SIMPLE 有 12 项任务、3 级布局随机化。HumanoidArena 有 4 项任务，使用 SONIC 跟踪全身运动。表 V 和表 VI 分别给出无噪声与 S2 复合噪声结果。">For each backbone, we keep the original action space, execution schedule and low-level controller. SIMPLE covers 12 tasks at three levels of layout variation. HumanoidArena uses four tasks and the SONIC whole-body tracker. Tables V and VI report clean and S2 results, respectively.</p>
+      <div class="result-tabs" id="conditions" role="group" aria-label="Evaluation condition" data-label-zh="测试条件">
+        <button type="button" aria-pressed="true" data-zh="SIMPLE · S2 噪声">SIMPLE · S2 noise</button>
+        <button type="button" aria-pressed="false" data-zh="SIMPLE · 无噪声">SIMPLE · Clean</button>
+        <button type="button" aria-pressed="false" data-zh="HumanoidArena · 无噪声">HumanoidArena · Clean</button>
+        <button type="button" aria-pressed="false" data-zh="无噪声均值">Clean average</button>
+      </div>
+      <div class="results-layout" aria-live="polite">
+        <div class="plot">
+          <div class="plot-head"><span class="minor" data-zh="任务成功率">Success rate</span><div class="key" id="key"></div></div>
+          <div id="rows"></div>
+        </div>
+        <div class="takeaway">
+          <div class="key-number" id="key-number"></div><h3 id="result-highlight"></h3><p id="result-body"></p>
+          <p id="result-note" class="source"></p>
+          <button class="text-link" type="button" data-open-gallery="severity"><svg class="icon"><use href="#expand"/></svg><span data-zh="查看显式状态基线的噪声曲线">View the explicit-state noise curves</span></button>
+        </div>
+      </div>
+<div class="task-study" id="tasks">
+  <h3 id="task-title" data-zh="Ψ₀ 在 SIMPLE 各项任务中的表现">Where does LPC help Ψ₀ on SIMPLE?</h3>
+  <div class="task-controls">
+    <div role="group" id="task-condition" aria-label="Joint readings" data-label-zh="关节读数">
+      <button type="button" aria-pressed="true" data-zh="无噪声">Clean</button>
+      <button type="button" aria-pressed="false" data-zh="S2 复合噪声">S2 noise</button>
+    </div>
+    <div role="group" id="task-grouping" aria-label="Group results by" data-label-zh="结果分组">
+      <button type="button" aria-pressed="true" data-zh="按任务">By task</button>
+      <button type="button" aria-pressed="false" data-zh="按布局">By layout</button>
+    </div>
+  </div>
+  <p id="task-finding" aria-live="polite" aria-atomic="true"></p>
+  <table aria-labelledby="task-title task-summary" aria-describedby="task-note">
+    <caption id="task-summary"></caption>
+    <thead></thead>
+    <tbody></tbody>
+    <tfoot></tfoot>
+  </table>
+  <div id="task-note"></div>
+</div>
+    </div>
+  </section>
+  <section class="section" id="analysis" aria-labelledby="analysis-title">
+    <div class="container">
+      <p class="eyebrow" data-zh="机理分析">Analysis</p>
+      <h2 id="analysis-title" data-zh="规划器从图像中学到了什么？">What does the planner learn from an image?</h2>
+      <p class="opening" data-zh="为了区分“读数改变会怎样”和“模型是否知道手在哪里”，我们冻结 Ψ₀ 的动作专家，先替换输入，再从各层特征中还原姿态，最后移除部分姿态信息，检查动作预测如何变化。">We freeze the Ψ₀ Action Expert and run three tests. We change the inputs, decode pose from each layer, then remove pose information and check which actions change.</p>
+      <div class="study-break first">
+        <h3 data-zh="当画面与关节读数冲突，规划器相信哪一个？">Which input wins when vision and joints disagree?</h3>
+        <p data-zh="我们固定第一视角图像，换入其他关节读数，并做反向对照。显式状态模型在换读数时的双臂动作偏移指标（PRI）为 0.527，比换图像时的 0.450 更大。LPC 换读数前后保持在 0.195，换图像则升到 0.791。">We hold the camera view fixed and swap the joint readings, then reverse the test. For explicit state, the predicted arm actions shift more after a joint swap (0.527) than an image swap (0.450). For LPC, the shift score stays at its matched value of 0.195 under a joint swap and rises to 0.791 under an image swap.</p>
+      </div>
+      <figure class="plate">
+        <button class="figure-button" type="button" data-open-gallery="drift"><img loading="lazy" src="assets/drift.png" width="2520" height="626" alt="Joint and image swaps, feature drift and visual perturbations" data-alt-zh="关节和图像替换、层间特征漂移与视觉扰动"><span class="expand-icon"><svg class="icon"><use href="#expand"/></svg></span></button>
+        <figcaption><b data-zh="图 6">Fig. 6</b> <span data-zh="S4 高斯关节噪声使显式状态规划器的特征漂移从首层到末层放大 61 倍，达到 30.6%。固定图像时，关节噪声对 LPC 规划器的直接影响为零，但模糊画面仍带来 52.8% 的末层漂移。">With S4 Gaussian joint noise, feature drift grows 61-fold to 30.6% in the explicit planner. LPC’s planner has zero drift from joints with a fixed image, yet image blur still causes 52.8% drift at the last layer.</span></figcaption>
+      </figure>
+      <div class="study-break" id="reconstruction">
+        <h3 data-zh="能从最后一层还原双臂吗？">Can we reconstruct the arms from the last layer?</h3>
+        <p data-zh="我们从 12 项任务的 1,128 条留出轨迹中取出 4,512 帧，按轨迹划分五折，用线性探针预测关节角，再通过 G1 正向运动学计算三维位置。显式状态模型在第 2 层已能读出姿态，LPC 的姿态信息则在第 5 层到第 6 层间明显增强。">A linear probe predicts joint angles from frozen features. G1 forward kinematics then converts the angles to 3D positions. We use 4,512 held-out frames from 1,128 trajectories across 12 tasks and split the five folds by trajectory. Pose is readable by layer 2 with explicit inputs. For LPC, the sharpest improvement comes between layers 5 and 6.</p>
+      </div>
+      <figure class="plate">
+        <button class="figure-button" type="button" data-open-gallery="joints"><img loading="lazy" src="assets/joints.png" width="2520" height="865" alt="3D joint position errors on Unitree G1 and along the kinematic chain" data-alt-zh="Unitree G1 各关节及沿运动链的三维位置误差"><span class="expand-icon"><svg class="icon"><use href="#expand"/></svg></span></button>
+        <figcaption><b data-zh="图 9">Fig. 9</b> <span data-zh="左三幅对比 12 项任务中各方法的三维关节位置误差，右图展示误差从腰部到手部的变化。LPC 的 31 关节平均误差为 1.53 厘米。">The first three panels compare 3D joint position errors across 12 tasks. The right panel traces errors from waist to hand. LPC averages 1.53 cm across 31 joints.</span></figcaption>
+      </figure>
+      <div class="study-split probe">
+        <div>
+          <table class="data-table"><caption data-zh="表 VII · 第 6 层姿态预测误差">Table VII · Pose errors at layer 6</caption><thead><tr><th scope="col" data-zh="方法">Method</th><th scope="col" data-zh="双臂">Arms</th><th scope="col" data-zh="手腕">Wrists</th><th scope="col" data-zh="31 关节">31 joints</th></tr></thead><tbody>
+<tr><th scope="row" data-zh="显式状态">Explicit state</th><td>2.15</td><td>1.77</td><td>1.66</td></tr>
+<tr><th scope="row" data-zh="纯视觉">Vision-only</th><td>3.65</td><td>2.57</td><td>2.29</td></tr>
+<tr><th scope="row" data-zh="原始 32 维">Raw 32-D</th><td>2.29</td><td>1.77</td><td>1.63</td></tr>
+<tr><th scope="row" data-zh="解码 413 维">Decoded 413-D</th><td>2.59</td><td>1.94</td><td>1.76</td></tr>
+<tr><th scope="row" data-zh="潜变量，30 帧">Latent · 30 frames</th><td>3.14</td><td>2.30</td><td>2.08</td></tr>
+<tr class="selected"><th scope="row" data-zh="LPC，单帧">LPC · 1 frame</th><td>2.06</td><td>1.64</td><td>1.53</td></tr>
+</tbody></table>
+          <p class="fine" data-zh="双臂为关节角平均绝对误差（度），手腕和 31 个关节为平均三维位置误差（厘米）。三列均越低越好。">Arms report mean absolute angular error in degrees. Wrists and all 31 joints report mean 3D position error in centimeters. Lower is better throughout.</p>
+        </div>
+        <div class="argument">
+          <h4 data-zh="精度提升主要体现在哪里？">Where does accuracy improve?</h4>
+          <p data-zh="LPC 的手腕位置误差比纯视觉低 0.93 厘米，比显式状态低 0.13 厘米。手指关节角则相反，显式状态为 3.21°，LPC 为 4.48°。ARDY 编码没有直接监督手指关节。">LPC reduces wrist error by 0.93 cm relative to vision-only and by 0.13 cm relative to explicit state. Fingers tell a different story. The explicit model has a lower finger-angle error, 3.21° versus 4.48° for LPC. ARDY does not directly supervise the finger joints.</p>
+          <button type="button" class="text-link" data-open-gallery="arm"><svg class="icon"><use href="#expand"/></svg><span data-zh="图 8 · 逐层姿态解码与三维误差">Fig. 8 · Layer-by-layer pose decoding</span></button>
+        </div>
+      </div>
+      <div class="study-break">
+        <h3 data-zh="姿态信息会影响动作预测吗？">Does the planner use the pose it encodes?</h3>
+        <p data-zh="我们移除第 6 层中可线性读出姿态的 28 维子空间。与同等幅度的随机扰动相比，双臂动作的均方根误差额外增加 0.0010。第 5 层的双臂动作和第 6 层的全身动作都没有显著的对应变化。这个离线实验只支持姿态表征对双臂预测的局部作用。">We remove a 28-dimensional pose subspace at layer 6. Arm-action RMSE rises by an extra 0.0010 relative to a random perturbation of equal magnitude. The corresponding effects on layer 5 arm predictions and layer 6 full-body actions are not significant. This offline test supports a local role for pose in predicting arm actions.</p>
+      </div>
+      <figure class="plate">
+        <button class="figure-button" type="button" data-open-gallery="interventions"><img loading="lazy" src="assets/interventions.png" width="1800" height="436" alt="Action errors, pose subspace removal, and arm occlusion" data-alt-zh="动作误差、移除姿态子空间和遮挡手臂像素的结果"><span class="expand-icon"><svg class="icon"><use href="#expand"/></svg></span></button>
+        <figcaption><b data-zh="图 10">Fig. 10</b> <span data-zh="在 384 帧的对照实验中，与遮挡背景相比，遮挡手臂使显式状态、LPC 和纯视觉的双臂姿态误差分别多出 0.10°、0.37° 和 0.45°。">On 384 matched frames, masking the arms instead of the background increases arm-pose error by 0.10° for explicit state, 0.37° for LPC and 0.45° for vision-only.</span></figcaption>
+      </figure>
+      <details class="fold">
+        <summary data-zh="训练动态与表征相似度">Training dynamics and representation similarity</summary>
+        <p data-zh="Ψ₀ 在 SIMPLE 训练 4 万步。约 1 万步后，显式状态方法的梯度比两种无实时关节输入的方法波动更大。用中心化核对齐（CKA）比较最后一层特征，LPC 与显式状态的相似度为 0.728，纯视觉为 0.587。这里按 12 项任务等权平均，图 13 则将所有帧合并计算。">Over 40,000 training steps on SIMPLE, the explicit model’s gradients become more variable around step 10,000. At the final layer, centered kernel alignment (CKA) with the explicit model is 0.728 for LPC and 0.587 for vision-only. These are equal-weight averages across 12 tasks in Table VII. Figure 13 instead pools the frames.</p>
+        <div class="inset-links">
+          <button type="button" class="text-link" data-open-gallery="training"><svg class="icon"><use href="#expand"/></svg><span data-zh="图 7 · 训练曲线">Fig. 7 · Training curves</span></button>
+          <button type="button" class="text-link" data-open-gallery="similarity"><svg class="icon"><use href="#expand"/></svg><span data-zh="图 13 · 层间相似度">Fig. 13 · Layer similarity</span></button>
+          <button type="button" class="text-link" data-open-gallery="denoising"><svg class="icon"><use href="#expand"/></svg><span data-zh="图 16 · 动作去噪">Fig. 16 · Denoising</span></button>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section class="section shade demos" id="demos" aria-labelledby="demos-title">
+    <div class="container">
+      <p class="eyebrow" data-zh="仿真演示">Simulation demos</p>
+      <h2 id="demos-title" data-zh="从抓取到放置，动作怎样衔接？">From grasp to placement</h2>
+      <div id="clips"></div>
+      <p class="opening" data-zh="前两组画面对比关节状态受扰时两种规划方式的结果。后两组展示使用 LPC 时的执行差异，可按开始、执行中和结果查看不同试验的关键帧。">The first two comparisons show what happens when joint readings are noisy. The last two follow LPC through a turn and a handover. Select a phase to compare still frames from separate trials.</p>
+      <div class="demo-select" role="group" id="objects" aria-label="Simulation examples" data-label-zh="仿真实例">
+        <button type="button" data-object="basket" aria-pressed="true" data-zh="物体放置">Basket placement</button>
+        <button type="button" data-object="box" aria-pressed="false" data-zh="双手抓取">Two-handed grasp</button>
+        <button type="button" data-object="horizon" aria-pressed="false" data-zh="动作时域">Action horizon</button>
+        <button type="button" data-object="rtc" aria-pressed="false" data-zh="实时动作分块">Real-time chunking</button>
+      </div>
+      <div class="examples" aria-live="polite">
+        <figure>
+          <button type="button" class="picture" id="example-state"><img src="assets/basket-state.jpg" alt="Can outside the basket" width="666" height="374"><span class="zoom-mark"><svg class="icon"><use href="#expand"/></svg></span></button>
+          <figcaption id="left-protocol">Noisy joint inputs</figcaption>
+        </figure>
+        <figure>
+          <button type="button" class="picture" id="example-lpc"><img src="assets/basket-lpc.jpg" alt="Two objects inside the basket" width="666" height="374"><span class="zoom-mark"><svg class="icon"><use href="#expand"/></svg></span></button>
+          <figcaption id="right-protocol">No live joint inputs to the planner</figcaption>
+        </figure>
+      </div>
+      <div id="phases" role="group" aria-label="Execution phases" data-label-zh="执行阶段" hidden>
+        <button type="button" data-zh="开始" aria-pressed="false">Start</button>
+        <button type="button" data-zh="执行中" aria-pressed="false">In progress</button>
+        <button type="button" data-zh="结果" aria-pressed="true">Outcome</button>
+      </div>
+      <p id="demo-text" class="narrow" aria-live="polite"></p>
+      <button id="demo-plate" class="text-link" type="button"><svg class="icon"><use href="#expand"/></svg><span data-zh="查看完整实验图">Open full figure</span></button>
+      <div class="study-break">
+        <h3 data-zh="为什么有时学会了抓取，却没能把物品放下？">Why does a successful grasp still end in a timeout?</h3>
+        <p data-zh="关节读数也能提示上一个动作块已经执行到哪一步。只看单帧时，机器人转身前后的画面有时几乎不变。我们保持 LPC 训练方法不变，分别调整动作时域和相邻动作块的衔接方式。下列是 SIMPLE 无噪声实验的额外测试，和上面的原生执行协议分开报告。">Joint readings also tell the planner how far the previous movement progressed. Two camera frames can look nearly identical during a turn. We keep LPC and change how the robot executes successive action sequences. These additional clean SIMPLE runs are separate from the native settings in the main results.</p>
+      </div>
+      <div class="protocols">
+        <article>
+          <h4 data-zh="桌间拾取 · GR00T N1.6">Pick between tables · GR00T N1.6</h4>
+          <p class="score-change">45.44% <span>→</span> 62.11%</p>
+          <p data-zh="预测和执行各 16 步时，转身过程中画面变化太小，机器人停滞约 17.5 秒。改为 30 步后，SIMPLE 总体成功率提高 16.67 个百分点，桌间拾取单项从 4.0% 升到 37.3%。">When the model predicts and executes 16 steps, the turn stalls for about 17.5 seconds in the example. Moving to 30 steps gains 16.67 points across SIMPLE. On this task alone, success rises from 4.0% to 37.3%.</p>
+          <button type="button" class="text-link" data-case="horizon"><svg class="icon"><use href="#film"/></svg><span data-zh="对比 16 步与 30 步">Compare 16 and 30 steps</span></button>
+        </article>
+        <article>
+          <h4 data-zh="弯腰交接 · π₀.₅">Bend handover · π₀.₅</h4>
+          <p class="score-change">56.78% <span>→</span> 62.22%</p>
+          <p data-zh="每隔约 0.6 秒独立重规划一次，右手在抓取点附近来回摆动。实时动作分块（RTC）让下一段动作衔接当前动作。开启后，LPC 在 SIMPLE 上领先显式状态的幅度从 3.89 增至 8.00 个百分点。">Replanning independently every 0.6 seconds sends the right hand back and forth near the grasp. Real-time chunking (RTC) links the next sequence to motion already underway. LPC’s lead over explicit state on SIMPLE grows from 3.89 to 8.00 points.</p>
+          <button type="button" class="text-link" data-case="rtc"><svg class="icon"><use href="#film"/></svg><span data-zh="对比开启与关闭 RTC">Compare RTC off and on</span></button>
+        </article>
+      </div>
+      <div class="limits">
+        <h3 data-zh="适用范围与局限">Scope and limitations</h3>
+        <div>
+          <p data-zh="所有闭环和噪声实验均在仿真中进行。单个头戴相机难以直接看见腿部，控制器仍依赖关节反馈。硬件长时间运行时的发热、机械回差和视觉差异仍需真机验证。">All closed-loop and noise experiments run in simulation. A head camera has limited visibility of the legs, and the controller still depends on joint feedback. Long hardware trials are needed to test heating, mechanical backlash and changes in appearance.</p>
+          <p data-zh="当前 ARDY 编码器面向 G1。换用其他身体结构，可能需要重新训练编码器或对运动做重定向。辅助损失权重需要按主干调节，动作时域也会影响闭环稳定性。">The ARDY encoder is specific to the G1. A new body may require retargeting or retraining. The auxiliary loss weight depends on the backbone, and the execution schedule still matters for stability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+    <div class="container">
+      
+      <div class="gallery-title">
+        <h2 id="gallery-title" data-zh="实验图库">Figure gallery</h2>
+        <span class="gallery-count" data-zh="共 18 张图">18 figures</span>
+      </div>
+      <div id="collections" role="group" class="result-tabs" aria-label="Figure categories" data-label-zh="图库分组">
+        <button aria-pressed="true" type="button" data-zh="仿真实验">Simulation</button>
+        <button aria-pressed="false" type="button" data-zh="训练与姿态">Training and pose</button>
+        <button aria-pressed="false" type="button" data-zh="表征分析">Representations</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+</main>
+<footer><div class="container footer-row">
+  <a class="brand" href="#overview"><img src="assets/mark.svg" width="32" height="32" alt="">LPC</a>
+  <span lang="en">Latent Proprioceptive Conditioning</span>
+  <a class="paper-footer" href="#overview" data-zh="回到顶部">Back to top</a>
+</div></footer>
+<dialog id="viewer" aria-label="Figure viewer" data-label-zh="查看大图">
+  <div class="viewer-tools">
+    <div id="sequence" hidden>
+      <button id="previous" type="button" data-zh="上一张">Previous</button>
+      <span id="position"></span>
+      <button id="next" type="button" data-zh="下一张">Next</button>
+    </div>
+    <button class="round" id="zoom-control" aria-label="Toggle zoom" data-label-zh="缩放图片" aria-pressed="false" type="button"><svg class="icon"><use href="#zoom"/></svg></button>
+    <button class="round" id="dismiss" aria-label="Close figure" data-label-zh="关闭" type="button" autofocus><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <div class="viewer-canvas"><img id="large" alt=""></div><p id="description" aria-live="polite"></p>
+</dialog>
+</body>
+</html>

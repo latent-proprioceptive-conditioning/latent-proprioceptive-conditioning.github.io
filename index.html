@@ -166,7 +166,7 @@
       </figure>
       <div class="steps">
         <div><h3 data-zh="离线提取姿态">Encode demonstrations</h3><p data-zh="把 G1 的 34 个关节和根节点的全局运动轨迹交给冻结的 ARDY 编码器。每帧缓存一个 128 维向量，用作该时刻的姿态目标。">A frozen ARDY encoder reads the G1’s 34 joint trajectories and global root motion. We cache one 128-dimensional vector per frame as the target for that instant.</p></div>
-        <div><h3 data-zh="共享动作专家">Share the Action Expert</h3><p data-zh="图像和指令只编码一次。动作专家先学习预测动作序列，再用同一组参数对当前姿态编码做流匹配。辅助分支只用一个词元。">We encode the image and instruction once. The Action Expert learns to denoise an action sequence, then reuses its weights for a second pass on a single token representing the current pose.</p></div>
+        <div><h3 data-zh="共享动作专家">Share the Action Expert</h3><p data-zh="每个训练步只编码一次图像和指令。共享的动作专家做两次前向计算：主分支对动作序列去噪，辅助分支用一个词元对当前姿态编码做流匹配。两个损失联合优化。">At each training step, we encode the image and instruction once. The shared Action Expert runs two forward passes: one denoises the action sequence, and the other uses a single token for flow matching on the current pose code. We optimize both losses jointly.</p></div>
         <div><h3 data-zh="部署时移除辅助分支">Keep the original action path</h3><p data-zh="部署时去掉辅助投影和第二次计算，无需在线运行 ARDY。单帧指的是姿态监督的时间范围，规划器依然可以预测多步动作。">At deployment we remove both auxiliary projections and the second pass. ARDY never runs online. A single frame defines the pose target, while the planner can still generate many actions at once.</p></div>
       </div>
       <details class="fold">
@@ -372,7 +372,7 @@
         <article>
           <h4 data-zh="弯腰交接 · π₀.₅">Bend handover · π₀.₅</h4>
           <p class="score-change">56.78% <span>→</span> 62.22%</p>
-          <p data-zh="每隔约 0.6 秒独立重规划一次，右手在抓取点附近来回摆动。实时动作分块（RTC）让下一段动作衔接当前动作。开启后，LPC 在 SIMPLE 上领先显式状态的幅度从 3.89 增至 8.00 个百分点。">Replanning independently every 0.6 seconds sends the right hand back and forth near the grasp. Real-time chunking (RTC) links the next sequence to motion already underway. LPC’s lead over explicit state on SIMPLE grows from 3.89 to 8.00 points.</p>
+          <p data-zh="关闭 RTC 时，模型在动作块边界独立重规划，右手在抓取点附近来回摆动，周期约为 0.6 秒。实时动作分块（RTC）让下一段动作衔接当前动作。开启后，LPC 在 SIMPLE 上领先显式状态的幅度从 3.89 增至 8.00 个百分点。">With RTC off, independent replanning at chunk boundaries makes the right hand oscillate near the grasp with a period of about 0.6 seconds. Real-time chunking (RTC) links the next sequence to motion already underway. LPC’s lead over explicit state on SIMPLE grows from 3.89 to 8.00 points.</p>
           <button type="button" class="text-link" data-case="rtc"><svg class="icon"><use href="#film"/></svg><span data-zh="对比开启与关闭 RTC">Compare RTC off and on</span></button>
         </article>
       </div>

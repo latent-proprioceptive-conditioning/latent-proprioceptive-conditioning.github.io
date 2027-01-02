@@ -406,15 +406,6 @@ const rolloutGroups = {
       ["PushOfficeChair", "Push office chair", "推办公椅"],
       ["LocomotionPickBetweenTables", "Pick between tables", "桌间拾取"]
     ]
-  },
-  Arena: {
-    context: ["Ψ₀ · LPC · SONIC · RTC 30/24", "Ψ₀ · LPC · SONIC · RTC 30/24"],
-    tasks: [
-      ["boxing", "Boxing", "拳击"],
-      ["pp_box", "Box pick and place", "箱子抓放"],
-      ["sit_sofa", "Sit on sofa", "坐沙发"],
-      ["vision_navi", "Visual navigation", "视觉导航"]
-    ]
   }
 };
 const rolloutPlaybackLabels = [];

@@ -383,7 +383,6 @@ video{display:block;width:100%;border-radius:10px;background:#202831}
 .rollout-card{min-width:0;padding:clamp(12px,1.5vw,16px);border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 6px 18px #293a320b}
 .rollout-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
 .rollout-heading h4{margin:0;font-size:clamp(1.13rem,1.7vw,1.32rem)}
-.rollout-heading .rollout-context{margin-top:4px;max-width:36ch;font-size:.9rem;line-height:1.4;color:var(--muted)}
 .rollout-play{padding:6px 9px;font:600 .76rem/1.3 Inter,system-ui,sans-serif}
 .rollout-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rollout-pair figure{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#142122}

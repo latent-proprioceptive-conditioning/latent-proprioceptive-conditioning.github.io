@@ -415,18 +415,6 @@ const rolloutGroups = {
       ["sit_sofa", "Sit on sofa", "坐沙发"],
       ["vision_navi", "Visual navigation", "视觉导航"]
     ]
-  },
-  Examples: {
-    tasks: [
-      ["Gaussian", "Gaussian noise · failure", "高斯噪声 · 失败", "failure",
-        ["Open oven · Ψ₀ with explicit state · Gaussian joint noise (σ = 0.18 rad).", "打开烤箱 · Ψ₀ 显式状态模型 · 高斯关节噪声（σ = 0.18 rad）。"]],
-      ["FixedBias", "Fixed joint bias · failure", "固定关节偏差 · 失败", "failure",
-        ["Open oven · Ψ₀ with explicit state · Fixed joint bias sampled within ±15°.", "打开烤箱 · Ψ₀ 显式状态模型 · 固定关节偏差的采样范围为 ±15°。"]],
-      ["Pi05_no_RTC_oscillation", "π₀.₅ · RTC off", "π₀.₅ · 关闭 RTC", "failure",
-        ["Bend handover · π₀.₅ with LPC · The hand oscillates before grasping.", "弯腰交接 · π₀.₅ 使用 LPC · 手在抓取前来回摆动。"]],
-      ["Pi05_RTC_success", "π₀.₅ · RTC recovery", "π₀.₅ · RTC 恢复", "success",
-        ["Bend handover · π₀.₅ with LPC · RTC 30/24 restores a successful handover.", "弯腰交接 · π₀.₅ 使用 LPC · 开启 RTC 30/24 后完成交接。"]]
-    ]
   }
 };
 const rolloutPlaybackLabels = [];
@@ -443,10 +431,9 @@ function setRolloutText(element, [en, zh]) {
   element.dataset.zh = zh;
 }
 
-function createRolloutCard(group, [task, en, zhTitle, outcome = "success", note]) {
+function createRolloutCard(group, [task, en, zhTitle]) {
   const card = $("#rollout-card").content.firstElementChild.cloneNode(true);
   const title = card.querySelector("h4");
-  const context = card.querySelector(".rollout-context");
   const players = [...card.querySelectorAll("video")];
   const play = card.querySelector(".rollout-play");
   const error = card.querySelector(".rollout-error");
@@ -454,8 +441,6 @@ function createRolloutCard(group, [task, en, zhTitle, outcome = "success", note]
   card.id = "rollout-" + task;
   title.id = card.id + "-title";
   setRolloutText(title, [en, zhTitle]);
-  if (note) setRolloutText(context, note);
-  else context.hidden = true;
 
   function startVideo(video) {
     video.controls = true;
@@ -479,7 +464,7 @@ function createRolloutCard(group, [task, en, zhTitle, outcome = "success", note]
     const label = video.closest("figure").querySelector("figcaption");
     label.id = card.id + "-" + view;
     video.setAttribute("aria-labelledby", title.id + " " + label.id);
-    const path = group + "/" + task + "/" + view + "_person_" + outcome;
+    const path = group + "/" + task + "/" + view + "_person_success";
     video.src = asset("media/rollouts/" + path + ".mp4");
     video.dataset.poster = "assets/rollout-posters/" + path + ".jpg";
     if (rolloutPosterObserver) rolloutPosterObserver.observe(video);
@@ -517,14 +502,11 @@ for (const [name, group] of Object.entries(rolloutGroups)) {
   const heading = document.createElement("h3");
   heading.id = section.id + "-title";
   section.setAttribute("aria-labelledby", heading.id);
-  setRolloutText(heading, name === "Examples" ? ["Examples", "诊断示例"] : [name, name]);
-  section.append(heading);
-  if (group.context) {
-    const context = document.createElement("p");
-    context.className = "rollout-group-context";
-    setRolloutText(context, group.context);
-    section.append(context);
-  }
+  heading.textContent = name;
+  const context = document.createElement("p");
+  context.className = "rollout-group-context";
+  setRolloutText(context, group.context);
+  section.append(heading, context);
   const grid = document.createElement("div");
   grid.className = "rollout-grid";
   grid.append(...group.tasks.map(task => createRolloutCard(name, task)));

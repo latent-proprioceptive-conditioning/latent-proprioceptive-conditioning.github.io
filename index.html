@@ -10,9 +10,9 @@
   <meta name="description" content="Latent Proprioceptive Conditioning teaches humanoid planners to infer body pose from vision. Explore simulation examples and results across three VLA backbones.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" as="image" href="assets/pose-mismatch.jpg">
-  <link rel="stylesheet" href="style.css?v=all-rollouts">
+  <link rel="stylesheet" href="style.css?v=benchmark-videos">
   <script defer src="settings.js"></script>
-  <script defer src="app.js?v=all-rollouts"></script>
+  <script defer src="app.js?v=benchmark-videos"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -175,7 +175,6 @@
     <div class="noise-links">
       <button type="button" class="text-link" data-open-gallery="noise"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span data-zh="噪声模型">Noise models</span></button>
       <button type="button" class="text-link" data-open-gallery="severity"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span data-zh="完整曲线">All curves</span></button>
-      <a class="text-link" href="#rollout-Gaussian"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span data-zh="查看加噪录屏">Watch noise examples</span></a>
     </div>
   </div>
 </div>
@@ -365,7 +364,6 @@
         <nav class="rollout-jumps" aria-label="Video groups" data-label-zh="视频分组">
           <a href="#rollouts-SIMPLE">SIMPLE</a>
           <a href="#rollouts-Arena">Arena</a>
-          <a href="#rollouts-Examples" data-zh="诊断示例">Examples</a>
         </nav>
         <div id="rollout-groups"></div>
         <a class="rollout-source" href="https://huggingface.co/datasets/ds1x/video_page/tree/0d89ddf73a0fc98c3235dec48f791eb5c8c42c7f" target="_blank" rel="noopener noreferrer" data-zh="查看完整原始录屏">Original recordings</a>
@@ -373,7 +371,7 @@
       <template id="rollout-card">
         <div class="rollout-card">
           <div class="rollout-heading">
-            <div><h4></h4><p class="rollout-context"></p></div>
+            <h4></h4>
             <button class="btn rollout-play" type="button"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span></span></button>
           </div>
           <div class="rollout-pair">
@@ -410,7 +408,7 @@
           <h4 data-zh="弯腰交接 · π₀.₅">Bend handover · π₀.₅</h4>
           <p class="score-change">56.78% <span>→</span> 62.22%</p>
           <p data-zh="关闭 RTC 时，模型在动作块边界独立重规划，右手在抓取点附近来回摆动，周期约为 0.6 秒。实时动作分块（RTC）让下一段动作衔接当前动作。开启后，LPC 在 SIMPLE 上领先显式状态的幅度从 3.89 增至 8.00 个百分点。">With RTC off, independent replanning at chunk boundaries makes the right hand oscillate near the grasp with a period of about 0.6 seconds. Real-time chunking (RTC) links the next sequence to motion already underway. LPC’s lead over explicit state on SIMPLE grows from 3.89 to 8.00 points.</p>
-          <a class="text-link" href="#rollout-Pi05_no_RTC_oscillation"><svg class="icon"><use href="#film"/></svg><span data-zh="查看 RTC 诊断录屏">Watch RTC diagnosis</span></a>
+          <button type="button" class="text-link" data-open-gallery="continuity"><svg class="icon"><use href="#expand"/></svg><span data-zh="查看 RTC 诊断图">View RTC diagnosis figure</span></button>
         </article>
       </div>
       <div class="limits">

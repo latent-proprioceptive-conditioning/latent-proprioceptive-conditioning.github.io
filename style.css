@@ -395,7 +395,9 @@ video{display:block;width:100%;border-radius:10px;background:#202831}
 .rollout-source{display:inline-block;margin-top:16px;color:var(--accent);font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
 .rollout-card .rollout-error{margin-top:8px;color:#88493e;font-size:.9rem}
 @media(max-width:480px){
-  .rollout-pair{grid-template-columns:1fr}
+  .rollout-pair{gap:6px}
+  .rollout-pair figcaption{padding:6px 7px;font-size:.73rem}
+  .rollout-preview::before{width:36px}
 }
 .abstract-text{margin-top:22px;columns:2;column-gap:4%}
 .abstract-text p{break-inside:avoid;font-size:1.2rem}

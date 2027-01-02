@@ -10,9 +10,9 @@
   <meta name="description" content="Latent Proprioceptive Conditioning teaches humanoid planners to infer body pose from vision. Explore simulation examples and results across three VLA backbones.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" as="image" href="assets/pose-mismatch.jpg">
-  <link rel="stylesheet" href="style.css?v=paper-cover-type">
+  <link rel="stylesheet" href="style.css?v=rollout-videos">
   <script defer src="settings.js"></script>
-  <script defer src="app.js?v=transparent-nav"></script>
+  <script defer src="app.js?v=rollout-videos"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -175,6 +175,7 @@
     <div class="noise-links">
       <button type="button" class="text-link" data-open-gallery="noise"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span data-zh="噪声模型">Noise models</span></button>
       <button type="button" class="text-link" data-open-gallery="severity"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span data-zh="完整曲线">All curves</span></button>
+      <a class="text-link" href="#rollout-videos" data-open-rollout="Gaussian"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span data-zh="查看加噪录屏">Watch noise examples</span></a>
     </div>
   </div>
 </div>
@@ -358,33 +359,40 @@
   </section>
   <section class="section shade demos" id="demos" aria-labelledby="demos-title">
     <div class="container">
-      <p class="eyebrow" data-zh="仿真演示">Simulation demos</p>
-      <h2 id="demos-title" data-zh="从抓取到放置，动作怎样衔接？">From grasp to placement</h2>
+      <h2 id="demos-title" data-zh="仿真演示视频">Simulation videos</h2>
       <div id="clips"></div>
-      <p class="opening" data-zh="前两组画面对比关节状态受扰时两种规划方式的结果。后两组展示使用 LPC 时的执行差异，可按开始、执行中和结果查看不同试验的关键帧。">The first two comparisons show what happens when joint readings are noisy. The last two follow LPC through a turn and a handover. Select a phase to compare still frames from separate trials.</p>
-      <div class="demo-select" role="group" id="objects" aria-label="Simulation examples" data-label-zh="仿真实例">
-        <button type="button" data-object="basket" aria-pressed="true" data-zh="物体放置">Basket placement</button>
-        <button type="button" data-object="box" aria-pressed="false" data-zh="双手抓取">Two-handed grasp</button>
-        <button type="button" data-object="horizon" aria-pressed="false" data-zh="动作时域">Action horizon</button>
-        <button type="button" data-object="rtc" aria-pressed="false" data-zh="实时动作分块">Real-time chunking</button>
+      <div class="rollout-viewer" id="rollout-videos">
+        <div class="rollout-toolbar">
+          <div class="rollout-groups" role="group" aria-label="Video groups" data-label-zh="视频分组">
+            <button type="button" data-rollout-group="SIMPLE" aria-pressed="true">SIMPLE</button>
+            <button type="button" data-rollout-group="Arena" aria-pressed="false">Arena</button>
+            <button type="button" data-rollout-group="Examples" aria-pressed="false" data-zh="诊断示例">Examples</button>
+          </div>
+          <div class="rollout-picker">
+            <label for="rollout-task" data-zh="任务">Task</label>
+            <select id="rollout-task"></select>
+          </div>
+        </div>
+        <div class="rollout-heading">
+          <div>
+            <h3 id="rollout-title" aria-live="polite"></h3>
+            <p id="rollout-context"></p>
+          </div>
+          <button class="btn" id="rollout-play" type="button"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span></span></button>
+        </div>
+        <div class="rollout-pair">
+          <figure>
+            <figcaption id="rollout-first-label" data-zh="第一视角">First person</figcaption>
+            <video id="rollout-first" aria-labelledby="rollout-title rollout-first-label" controls playsinline preload="none"></video>
+          </figure>
+          <figure>
+            <figcaption id="rollout-third-label" data-zh="第三视角">Third person</figcaption>
+            <video id="rollout-third" aria-labelledby="rollout-title rollout-third-label" controls playsinline preload="none"></video>
+          </figure>
+        </div>
+        <p id="rollout-error" role="status" data-zh="视频加载失败。请重试，或在源仓库查看。" hidden>Video could not load. Try again or view it in the source repository.</p>
+        <a class="rollout-source" href="https://huggingface.co/datasets/ds1x/video_page/tree/0d89ddf73a0fc98c3235dec48f791eb5c8c42c7f" target="_blank" rel="noopener noreferrer" data-zh="查看完整原始录屏">Original recordings</a>
       </div>
-      <div class="examples" aria-live="polite">
-        <figure>
-          <button type="button" class="picture" id="example-state"><img src="assets/basket-state.jpg" alt="Can outside the basket" width="666" height="374"><span class="zoom-mark"><svg class="icon"><use href="#expand"/></svg></span></button>
-          <figcaption id="left-protocol">Noisy joint inputs</figcaption>
-        </figure>
-        <figure>
-          <button type="button" class="picture" id="example-lpc"><img src="assets/basket-lpc.jpg" alt="Two objects inside the basket" width="666" height="374"><span class="zoom-mark"><svg class="icon"><use href="#expand"/></svg></span></button>
-          <figcaption id="right-protocol">No live joint inputs to the planner</figcaption>
-        </figure>
-      </div>
-      <div id="phases" role="group" aria-label="Execution phases" data-label-zh="执行阶段" hidden>
-        <button type="button" data-zh="开始" aria-pressed="false">Start</button>
-        <button type="button" data-zh="执行中" aria-pressed="false">In progress</button>
-        <button type="button" data-zh="结果" aria-pressed="true">Outcome</button>
-      </div>
-      <p id="demo-text" class="narrow" aria-live="polite"></p>
-      <button id="demo-plate" class="text-link" type="button"><svg class="icon"><use href="#expand"/></svg><span data-zh="查看完整实验图">Open full figure</span></button>
       <div class="study-break">
         <h3 data-zh="为什么有时学会了抓取，却没能把物品放下？">Why does a successful grasp still end in a timeout?</h3>
         <p data-zh="关节读数也能提示上一个动作块已经执行到哪一步。只看单帧时，机器人转身前后的画面有时几乎不变。我们保持 LPC 训练方法不变，分别调整动作时域和相邻动作块的衔接方式。下列是 SIMPLE 无噪声实验的额外测试，和上面的原生执行协议分开报告。">Joint readings also tell the planner how far the previous movement progressed. Two camera frames can look nearly identical during a turn. We keep LPC and change how the robot executes successive action sequences. These additional clean SIMPLE runs are separate from the native settings in the main results.</p>
@@ -394,13 +402,13 @@
           <h4 data-zh="桌间拾取 · GR00T N1.6">Pick between tables · GR00T N1.6</h4>
           <p class="score-change">45.44% <span>→</span> 62.11%</p>
           <p data-zh="预测和执行各 16 步时，转身过程中画面变化太小，机器人停滞约 17.5 秒。改为 30 步后，SIMPLE 总体成功率提高 16.67 个百分点，桌间拾取单项从 4.0% 升到 37.3%。">When the model predicts and executes 16 steps, the turn stalls for about 17.5 seconds in the example. Moving to 30 steps gains 16.67 points across SIMPLE. On this task alone, success rises from 4.0% to 37.3%.</p>
-          <button type="button" class="text-link" data-case="horizon"><svg class="icon"><use href="#film"/></svg><span data-zh="对比 16 步与 30 步">Compare 16 and 30 steps</span></button>
+          <button type="button" class="text-link" data-open-gallery="stalling"><svg class="icon"><use href="#expand"/></svg><span data-zh="查看动作时域诊断图">View horizon diagnosis figure</span></button>
         </article>
         <article>
           <h4 data-zh="弯腰交接 · π₀.₅">Bend handover · π₀.₅</h4>
           <p class="score-change">56.78% <span>→</span> 62.22%</p>
           <p data-zh="关闭 RTC 时，模型在动作块边界独立重规划，右手在抓取点附近来回摆动，周期约为 0.6 秒。实时动作分块（RTC）让下一段动作衔接当前动作。开启后，LPC 在 SIMPLE 上领先显式状态的幅度从 3.89 增至 8.00 个百分点。">With RTC off, independent replanning at chunk boundaries makes the right hand oscillate near the grasp with a period of about 0.6 seconds. Real-time chunking (RTC) links the next sequence to motion already underway. LPC’s lead over explicit state on SIMPLE grows from 3.89 to 8.00 points.</p>
-          <button type="button" class="text-link" data-case="rtc"><svg class="icon"><use href="#film"/></svg><span data-zh="对比开启与关闭 RTC">Compare RTC off and on</span></button>
+          <a class="text-link" href="#rollout-videos" data-open-rollout="Pi05_no_RTC_oscillation"><svg class="icon"><use href="#film"/></svg><span data-zh="查看 RTC 诊断录屏">Watch RTC diagnosis</span></a>
         </article>
       </div>
       <div class="limits">

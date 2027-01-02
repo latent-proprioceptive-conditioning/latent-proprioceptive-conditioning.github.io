@@ -3,7 +3,7 @@ const asset = path => window.embeddedFigures?.[path] || path;
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 let zh = false;
-let scene = 0, object = "basket", condition = 0;
+let scene = 0, condition = 0;
 
 const scenes = [
   ["The blue overlay shows how noisy joint readings can shift the planner’s estimate of the robot’s arms.", "蓝色虚影表示关节读数受扰时，规划器对双臂姿态的误判。"],
@@ -12,10 +12,6 @@ const scenes = [
   ["The robot grasps a box with both hands beside a sofa.", "机器人在沙发旁双手抓住盒子。"],
   ["The robot reaches over a kitchen counter with a box in hand.", "机器人手持盒子，伸手越过厨房台面。"]
 ];
-const examples = {
-  basket: [["With noisy joint inputs, the can lands outside the basket.", "关节输入带有噪声时，饮料罐落在篮子外。"], ["Without live joint inputs to the planner, both objects are in the basket.", "高层规划器不读取实时关节状态时，两件物品都放进了篮子。"]],
-  box: [["The robot misses the box with noisy joint readings.", "关节读数带有噪声时，机器人未能抓住盒子。"], ["The robot holds the box without live joint inputs to the planner.", "高层规划器不读取实时关节状态时，机器人成功抓住了盒子。"]]
-};
 const figures = {
   overview: ["overview.jpg", "Simulation examples from the paper. The blue overlay illustrates a pose error caused by corrupted joint readings.", "论文中的仿真实例。蓝色虚影表示关节信号受扰引起的姿态误判。"],
   method: ["method.png", "Five conditioning strategies. LPC uses single-frame flow matching with a 128-dimensional motion target during training.", "五种本体感知条件化策略。LPC 在训练时对 128 维单帧运动编码进行流匹配。"],
@@ -61,64 +57,6 @@ stills.forEach((button, i) => button.onclick = () => setScene(i));
 $("#shot-prev").onclick = () => setScene(scene - 1);
 $("#shot-next").onclick = () => setScene(scene + 1);
 $(".center-shot").onclick = () => openImage($("#main-image").src, local(scenes[scene]));
-
-const demos = {
-  basket: {
-    gallery:0,
-    summary:["With noisy joint inputs, the planner misses the basket. In the second simulation, both objects land inside it.","带有噪声的关节读数使规划器误判放置位置。在第二个仿真示例中，两件物品都落入了篮子。"]
-  },
-  box: {
-    gallery:0,
-    summary:["A small error in hand position can spoil a two-handed grasp. In the second view, the hands close around the two sides of the box.","手部位置的微小偏差就可能让双手抓空。第二幅图中，两只手分别握住了盒子的两侧。"]
-  },
-  horizon: {
-    gallery:4,
-    labels:[["GR00T N1.6 · 16 steps","GR00T N1.6 · 16 步"],["GR00T N1.6 · 30 steps","GR00T N1.6 · 30 步"]],
-    notes:[
-      ["Both LPC trials start with a box. The policy predicts and executes either 16 or 30 actions at a time.","两组 LPC 实验都从拿起盒子开始。两种设置分别一次预测并执行 16 步和 30 步动作。"],
-      ["With 16 steps, the image barely changes during the turn and the robot stalls. The longer action sequence brings the basket into view.","16 步方案中，转身时画面变化很小，机器人停了下来。较长的动作序列让篮子进入视野。"],
-      ["The 16-step trial times out. With 30 steps, the box is in place by 12.5 s and the trial ends at 13.0 s.","16 步方案超时。30 步方案在 12.5 秒时已经放好盒子，整个任务耗时 13.0 秒。"]
-    ]
-  },
-  rtc: {
-    gallery:5,
-    labels:[["π₀.₅ · RTC off","π₀.₅ · 关闭 RTC"],["π₀.₅ · RTC on","π₀.₅ · 开启 RTC"]],
-    notes:[
-      ["Two π₀.₅ trials use LPC on the same handover task. Real-time chunking (RTC) links each new action sequence to movements already in progress.","两组 π₀.₅ 试验都采用 LPC 完成交接任务。实时动作分块（RTC）让新动作序列衔接正在执行的动作。"],
-      ["Without RTC, the hand repeatedly reverses direction near the target. With RTC, the robot passes the box between its hands.","未开启 RTC 时，手在目标附近反复改变方向。开启后，机器人将盒子从一只手递给另一只手。"],
-      ["Without RTC, the trial times out. With RTC, the box is in the bowl by 7.7 s and the trial ends at 8.1 s.","未开启 RTC 时任务超时。开启后，7.7 秒时盒子已放入碗中，整个任务耗时 8.1 秒。"]
-    ]
-  }
-};
-const objectButtons = all("#objects button"), phaseButtons = all("#phases button");
-let phase = 2;
-function setObject(name, step = phase) {
-  phase = step;
-  object = name;
-  const d = demos[name];
-  const sequence = !!d.notes;
-  $("#phases").hidden = !sequence;
-  press(objectButtons, objectButtons.findIndex(button => button.dataset.object === name));
-  press(phaseButtons, phase);
-  const note = local(sequence ? d.notes[phase] : d.summary);
-  writeText($("#demo-text"), note);
-  const labels = d.labels || [["Explicit state with noise", "带噪声的显式状态"], ["Planner without live joint input","高层规划器不读取实时关节状态"]];
-  ["state","lpc"].forEach((variant, i) => {
-    const button = $("#example-" + variant);
-    const img = button.querySelector("img");
-    const file = sequence ? name + (phase + 1 + 3*i) + ".png" : name + "-" + variant + ".jpg";
-    img.width = sequence ? 681 : 666;
-    img.height = sequence ? 336 : 374;
-    img.src = asset("assets/" + file);
-    const protocol = local(labels[i]);
-    img.alt = sequence ? protocol + " · " + phaseButtons[phase].textContent : local(examples[name][i]);
-    writeText($(i ? "#right-protocol" : "#left-protocol"), protocol);
-    button.onclick = () => openImage(img.src, sequence ? img.alt : local(examples[name][i]));
-  });
-  $("#demo-plate").onclick = () => showFigure(d.gallery);
-}
-objectButtons.forEach(button => button.onclick = () => setObject(button.dataset.object, 2));
-phaseButtons.forEach((button, i) => button.onclick = () => setObject(object, i));
 
 // Paper, p. 10, Tables VI (S2) and V (clean). Rates are percentages, not fractions.
 const backbones = ["Ψ₀", "π₀.₅", "GR00T N1.6"];
@@ -450,11 +388,112 @@ for (const item of config.demos || []) {
   $("#clips").append(panel);
   setFilm(video, item.file, panel);
 }
-all("[data-case]").forEach(button => button.addEventListener("click", () => {
-  setObject(button.dataset.case, 2);
-  $("#objects").scrollIntoView({block:"start"});
-  objectButtons.find(item => item.dataset.object === button.dataset.case)?.focus({preventScroll:true});
-}));
+
+const rolloutGroups = {
+  SIMPLE: {
+    context: ["Ψ₀ · LPC · SIMPLE simulation", "Ψ₀ · LPC · SIMPLE 仿真"],
+    tasks: [
+      ["Handover", "Handover", "双手交接"],
+      ["BendHandover", "Bend handover", "弯腰交接"],
+      ["HugContainer", "Hug container", "环抱容器"],
+      ["CloseDoor", "Close door", "关门"],
+      ["OpenOven", "Open oven", "打开烤箱"],
+      ["OpenTrashCan", "Open trash can", "打开垃圾桶"],
+      ["OpenFaucet", "Open faucet", "打开水龙头"],
+      ["BendPickAndPlace", "Bend pick and place", "弯腰抓放"],
+      ["BendPick", "Bend pick", "弯腰拾取"],
+      ["XMovePick", "XMovePick", "XMovePick"],
+      ["PushOfficeChair", "Push office chair", "推办公椅"],
+      ["LocomotionPickBetweenTables", "Pick between tables", "桌间拾取"]
+    ]
+  },
+  Arena: {
+    context: ["Ψ₀ · LPC · SONIC · RTC 30/24", "Ψ₀ · LPC · SONIC · RTC 30/24"],
+    tasks: [
+      ["boxing", "Boxing", "拳击"],
+      ["pp_box", "Box pick and place", "箱子抓放"],
+      ["sit_sofa", "Sit on sofa", "坐沙发"],
+      ["vision_navi", "Visual navigation", "视觉导航"]
+    ]
+  },
+  Examples: {
+    tasks: [
+      ["Gaussian", "Gaussian noise · failure", "高斯噪声 · 失败", "failure",
+        ["Open oven · Ψ₀ with explicit state · Gaussian joint noise (σ = 0.18 rad).", "打开烤箱 · Ψ₀ 显式状态模型 · 高斯关节噪声（σ = 0.18 rad）。"]],
+      ["FixedBias", "Fixed joint bias · failure", "固定关节偏差 · 失败", "failure",
+        ["Open oven · Ψ₀ with explicit state · Fixed joint bias sampled within ±15°.", "打开烤箱 · Ψ₀ 显式状态模型 · 固定关节偏差的采样范围为 ±15°。"]],
+      ["Pi05_no_RTC_oscillation", "π₀.₅ · RTC off", "π₀.₅ · 关闭 RTC", "failure",
+        ["Bend handover · π₀.₅ with LPC · The hand oscillates before grasping.", "弯腰交接 · π₀.₅ 使用 LPC · 手在抓取前来回摆动。"]],
+      ["Pi05_RTC_success", "π₀.₅ · RTC recovery", "π₀.₅ · RTC 恢复", "success",
+        ["Bend handover · π₀.₅ with LPC · RTC 30/24 restores a successful handover.", "弯腰交接 · π₀.₅ 使用 LPC · 开启 RTC 30/24 后完成交接。"]]
+    ]
+  }
+};
+const rolloutGroupButtons = all("[data-rollout-group]");
+const rolloutPicker = $("#rollout-task");
+const rolloutPlayers = [$("#rollout-first"), $("#rollout-third")];
+const rolloutPlayButton = $("#rollout-play");
+const rolloutError = $("#rollout-error");
+let rolloutGroup = "SIMPLE";
+let rolloutTask = rolloutGroups.SIMPLE.tasks[0][0];
+
+function updateRolloutPlaybackButton() {
+  const playing = rolloutPlayers.some(video => !video.paused && !video.ended);
+  writeText(rolloutPlayButton.querySelector("span"),
+    local(playing ? ["Pause both", "暂停双视角"] : ["Play both", "播放双视角"]));
+}
+
+function updateRolloutLabels() {
+  const group = rolloutGroups[rolloutGroup];
+  const task = group.tasks.find(item => item[0] === rolloutTask);
+  const language = zh ? 2 : 1;
+  rolloutPicker.replaceChildren(...group.tasks.map(item => new Option(item[language], item[0])));
+  rolloutPicker.value = task[0];
+  writeText($("#rollout-title"), task[language]);
+  writeText($("#rollout-context"), local(task[4] || group.context));
+  updateRolloutPlaybackButton();
+}
+
+function showRollout(group, task = rolloutGroups[group].tasks[0][0]) {
+  rolloutGroup = group;
+  rolloutTask = task;
+  const entry = rolloutGroups[group].tasks.find(item => item[0] === task);
+  const outcome = entry[3] || "success";
+  rolloutError.hidden = true;
+  press(rolloutGroupButtons, rolloutGroupButtons.findIndex(button => button.dataset.rolloutGroup === group));
+  updateRolloutLabels();
+  rolloutPlayers.forEach((video, index) => {
+    video.pause();
+    const path = group + "/" + task + "/" + (index ? "third" : "first") + "_person_" + outcome;
+    video.poster = asset("assets/rollout-posters/" + path + ".jpg");
+    video.src = asset("media/rollouts/" + path + ".mp4");
+    video.load();
+  });
+}
+
+rolloutGroupButtons.forEach(button => button.addEventListener("click", () => showRollout(button.dataset.rolloutGroup)));
+rolloutPicker.addEventListener("change", () => showRollout(rolloutGroup, rolloutPicker.value));
+all("[data-open-rollout]").forEach(link => link.addEventListener("click", () => showRollout("Examples", link.dataset.openRollout)));
+rolloutPlayers.forEach(video => {
+  for (const event of ["play", "pause", "ended"]) video.addEventListener(event, updateRolloutPlaybackButton);
+  video.addEventListener("error", () => { rolloutError.hidden = false; });
+});
+rolloutPlayButton.addEventListener("click", async () => {
+  if (rolloutPlayers.some(video => !video.paused && !video.ended)) {
+    rolloutPlayers.forEach(video => video.pause());
+    return;
+  }
+  const time = rolloutPlayers.every(video => !video.ended) ? rolloutPlayers[0].currentTime : 0;
+  const results = await Promise.allSettled(rolloutPlayers.map(video => {
+    video.currentTime = time;
+    return video.play();
+  }));
+  if (results.some(result => result.status === "rejected" && result.reason?.name !== "AbortError")) {
+    rolloutError.hidden = false;
+  }
+});
+showRollout("SIMPLE");
+
 $("#layout-link").addEventListener("click", () => {
   taskNoise = 0;
   taskLayout = 1;
@@ -472,7 +511,7 @@ function setLanguage(useChinese) {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   translations.forEach(update => update());
   setScene(scene);
-  setObject(object);
+  updateRolloutLabels();
   renderNoise();
   renderTasks();
   renderResults(condition);
@@ -481,7 +520,7 @@ function setLanguage(useChinese) {
 }
 // Keep the same visible paragraph or table in view when line heights change.
 $("#language").onclick = () => {
-  const blocks = all("main section, .synopsis, .abstract-text, .highlights, .study-break, .steps, .plate, .task-study, #tasks table, .noise-study, .noise-grid, .study-split, .fold, .fold[open] table, .protocols, .limits, #conditions, #objects, .gallery-grid");
+  const blocks = all("main section, .synopsis, .abstract-text, .highlights, .study-break, .steps, .plate, .task-study, #tasks table, .noise-study, .noise-grid, .study-split, .fold, .fold[open] table, .protocols, .limits, #conditions, .rollout-viewer, .gallery-grid");
   const top = $(".header").getBoundingClientRect().bottom;
   const target = top + Math.min(88, innerHeight * .13);
   const anchor = blocks.filter(el => el.getBoundingClientRect().top <= target).at(-1) || $("#overview");

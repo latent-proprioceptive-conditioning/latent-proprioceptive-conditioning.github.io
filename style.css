@@ -342,14 +342,14 @@ body:has(dialog[open]){overflow:hidden}
 .monogram{display:flex;gap:22px;align-items:center;color:var(--accent);margin:0 0 21px}
 .monogram b{font-size:clamp(3.7rem,5.8vw,6rem);line-height:1;letter-spacing:-.055em}
 .monogram i{font-size:clamp(1rem,1.5vw,1.4rem);line-height:1.1;border-left:1px solid #a4b9b1;padding:7px 0 7px 20px}
-h1{font-size:clamp(2rem,3.65vw,3.68rem);line-height:1.05;letter-spacing:-.034em}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,3.42vw,3.52rem);line-height:1.1;letter-spacing:-.045em}
 h1 em,h1 span{display:block}
 h1 em{font-style:normal;color:var(--accent)}
-h1 span{font-size:.89em;letter-spacing:-.031em;margin-top:.09em}
-.paper-byline{margin-top:clamp(17px,2vw,24px);padding-left:14px;border-left:2px solid #a4b9b1;max-width:min(100%,600px)}
+h1 span{font-size:.84em;letter-spacing:-.035em;margin-top:.12em}
+.paper-byline{margin-top:clamp(17px,2vw,24px);padding-left:14px;border-left:2px solid #a4b9b1;max-width:min(100%,628px)}
 .paper-byline ul,.paper-notes{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:0}
 .paper-byline li{white-space:nowrap}
-.paper-authors{font-size:clamp(.97rem,1.25vw,1.12rem);font-weight:700;line-height:1.35}
+.paper-authors{font:600 clamp(.88rem,1.07vw,1rem)/1.5 system-ui,sans-serif}
 .paper-byline .paper-affiliations{margin-top:8px;color:var(--body);font-size:clamp(.88rem,1.1vw,1rem);line-height:1.35}
 .paper-byline sup{font-size:.71em;color:var(--accent);margin-inline-start:.15em;line-height:0}
 .paper-notes{margin-top:6px;color:var(--muted);font:500 .75rem/1.35 system-ui,sans-serif}
@@ -492,7 +492,7 @@ h4{font-size:1.4rem;line-height:1.22;color:var(--ink);margin:0 0 10px}
   .monogram{justify-content:center;margin-bottom:15px}
   .monogram b{font-size:3.35rem}
   .monogram i{font-size:1.15rem}
-  h1{font-size:clamp(1.55rem,6.7vw,2.59rem)}
+  h1{font-size:clamp(1.48rem,6.25vw,2.53rem)}
   h1 span{font-size:.83em;letter-spacing:-.027em}
   .paper-byline{border-left:0;padding-left:0}
   .paper-byline ul,.paper-notes{justify-content:center}

@@ -278,7 +278,9 @@ document.addEventListener("keydown", e => {
   }
 });
 const navItems = all("#nav a");
+const pageHeader = $(".header");
 function markSection() {
+  pageHeader.classList.toggle("scrolled", scrollY > 8);
   let current = navItems[0];
   for (const item of navItems) if ($(item.hash).getBoundingClientRect().top <= 120) current = item;
   if (Math.ceil(innerHeight + scrollY) >= document.documentElement.scrollHeight - 2) current = navItems.at(-1);

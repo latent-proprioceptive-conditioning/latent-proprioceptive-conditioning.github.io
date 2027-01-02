@@ -339,9 +339,9 @@ body:has(dialog[open]){overflow:hidden}
 .cover{position:relative;isolation:isolate;background:#f2f3ed;display:flex;align-items:center;min-height:clamp(485px,42vw,660px)}
 .cover-copy{z-index:1;position:relative;width:52%;margin-left:calc((100% - var(--measure)) / 2);padding:clamp(36px,3.5vw,74px) 0;pointer-events:none}
 .cover-copy>*{pointer-events:auto;width:fit-content;max-width:100%}
-.monogram{display:flex;gap:12px;align-items:center;color:var(--accent);margin:0 0 20px}
-.monogram b{font:700 .84rem/1.2 system-ui,sans-serif;letter-spacing:.09em;border:1px solid #a4b9b1;border-radius:4px;padding:4px 7px}
-.monogram i{font-size:clamp(.96rem,1.25vw,1.22rem);font-style:normal;line-height:1.2}
+.monogram{display:flex;gap:22px;align-items:center;color:var(--accent);margin:0 0 21px}
+.monogram b{font-size:clamp(3.7rem,5.8vw,6rem);line-height:1;letter-spacing:-.055em}
+.monogram i{font-size:clamp(1rem,1.5vw,1.4rem);line-height:1.1;border-left:1px solid #a4b9b1;padding:7px 0 7px 20px}
 h1{font-size:clamp(2rem,3.65vw,3.68rem);line-height:1.05;letter-spacing:-.034em}
 h1 em,h1 span{display:block}
 h1 em{font-style:normal;color:var(--accent)}
@@ -459,6 +459,8 @@ h4{font-size:1.4rem;line-height:1.22;color:var(--ink);margin:0 0 10px}
 @media(max-width:1050px){
   .bar nav{gap:16px}
   .resources .btn{padding:9px 13px;font-size:1rem}
+  .monogram i{padding-left:13px}
+  .monogram{gap:15px}
   .cover-copy{width:54%}
   .center-shot{width:58%}
   .lede{max-width:44vw}
@@ -488,6 +490,8 @@ h4{font-size:1.4rem;line-height:1.22;color:var(--ink);margin:0 0 10px}
   .cover-copy{width:90%;margin:0 auto;padding:30px 0 18px;text-align:center}
   .cover-copy>*{margin-inline:auto}
   .monogram{justify-content:center;margin-bottom:15px}
+  .monogram b{font-size:3.35rem}
+  .monogram i{font-size:1.15rem}
   h1{font-size:clamp(1.55rem,6.7vw,2.59rem)}
   h1 span{font-size:.83em;letter-spacing:-.027em}
   .paper-byline{border-left:0;padding-left:0}
@@ -517,8 +521,9 @@ h4{font-size:1.4rem;line-height:1.22;color:var(--ink);margin:0 0 10px}
   .data-table th,.data-table td{padding:9px 6px}
 }
 @media(max-width:540px){
-  .monogram{gap:8px}
-  .monogram i{font-size:clamp(.86rem,3.6vw,1rem)}
+  .monogram b{font-size:2.65rem}
+  .monogram{gap:10px}
+  .monogram i{font-size:clamp(.88rem,3.8vw,1.08rem);padding:5px 0 5px 10px}
   .resources{gap:5px}
   .resources .btn{padding:7px 10px;font-size:.9rem;min-height:43px;gap:5px}
   .resources .service{width:18px;height:18px;font-size:1rem}

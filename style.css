@@ -389,6 +389,10 @@ video{display:block;width:100%;border-radius:10px;background:#202831}
 .rollout-pair figcaption{padding:7px 9px;background:#ebf0eb;color:#304943;font:600 .78rem/1.25 Inter,system-ui,sans-serif}
 .rollout-media{position:relative}
 .rollout-pair video{aspect-ratio:16/9;height:auto;border-radius:0;object-fit:contain;background:#142122}
+#rollouts-Arena .rollout-pair figure:first-child video{aspect-ratio:4/3}
+@media(min-width:481px){
+  #rollouts-Arena .rollout-pair{grid-template-columns:minmax(0,3fr) minmax(0,4fr)}
+}
 .rollout-preview{position:absolute;inset:0;display:grid;place-items:center;color:white}
 .rollout-preview:focus-visible{outline-offset:-4px}
 .rollout-preview::before,.rollout-preview::after{content:"";grid-area:1/1}

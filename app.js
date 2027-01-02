@@ -429,70 +429,108 @@ const rolloutGroups = {
     ]
   }
 };
-const rolloutGroupButtons = all("[data-rollout-group]");
-const rolloutPicker = $("#rollout-task");
-const rolloutPlayers = [$("#rollout-first"), $("#rollout-third")];
-const rolloutPlayButton = $("#rollout-play");
-const rolloutError = $("#rollout-error");
-let rolloutGroup = "SIMPLE";
-let rolloutTask = rolloutGroups.SIMPLE.tasks[0][0];
-
-function updateRolloutPlaybackButton() {
-  const playing = rolloutPlayers.some(video => !video.paused && !video.ended);
-  writeText(rolloutPlayButton.querySelector("span"),
-    local(playing ? ["Pause both", "暂停双视角"] : ["Play both", "播放双视角"]));
-}
-
-function updateRolloutLabels() {
-  const group = rolloutGroups[rolloutGroup];
-  const task = group.tasks.find(item => item[0] === rolloutTask);
-  const language = zh ? 2 : 1;
-  rolloutPicker.replaceChildren(...group.tasks.map(item => new Option(item[language], item[0])));
-  rolloutPicker.value = task[0];
-  writeText($("#rollout-title"), task[language]);
-  writeText($("#rollout-context"), local(task[4] || group.context));
-  updateRolloutPlaybackButton();
-}
-
-function showRollout(group, task = rolloutGroups[group].tasks[0][0]) {
-  rolloutGroup = group;
-  rolloutTask = task;
-  const entry = rolloutGroups[group].tasks.find(item => item[0] === task);
-  const outcome = entry[3] || "success";
-  rolloutError.hidden = true;
-  press(rolloutGroupButtons, rolloutGroupButtons.findIndex(button => button.dataset.rolloutGroup === group));
-  updateRolloutLabels();
-  rolloutPlayers.forEach((video, index) => {
-    video.pause();
-    const path = group + "/" + task + "/" + (index ? "third" : "first") + "_person_" + outcome;
-    video.poster = asset("assets/rollout-posters/" + path + ".jpg");
-    video.src = asset("media/rollouts/" + path + ".mp4");
-    video.load();
-  });
-}
-
-rolloutGroupButtons.forEach(button => button.addEventListener("click", () => showRollout(button.dataset.rolloutGroup)));
-rolloutPicker.addEventListener("change", () => showRollout(rolloutGroup, rolloutPicker.value));
-all("[data-open-rollout]").forEach(link => link.addEventListener("click", () => showRollout("Examples", link.dataset.openRollout)));
-rolloutPlayers.forEach(video => {
-  for (const event of ["play", "pause", "ended"]) video.addEventListener(event, updateRolloutPlaybackButton);
-  video.addEventListener("error", () => { rolloutError.hidden = false; });
-});
-rolloutPlayButton.addEventListener("click", async () => {
-  if (rolloutPlayers.some(video => !video.paused && !video.ended)) {
-    rolloutPlayers.forEach(video => video.pause());
-    return;
+const rolloutPlaybackLabels = [];
+const rolloutPosterObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    target.poster = asset(target.dataset.poster);
+    rolloutPosterObserver.unobserve(target);
   }
-  const time = rolloutPlayers.every(video => !video.ended) ? rolloutPlayers[0].currentTime : 0;
-  const results = await Promise.allSettled(rolloutPlayers.map(video => {
-    video.currentTime = time;
+}, {rootMargin:"500px"}) : null;
+
+function setRolloutText(element, [en, zh]) {
+  element.textContent = en;
+  element.dataset.zh = zh;
+}
+
+function createRolloutCard(group, [task, en, zhTitle, outcome = "success", note]) {
+  const card = $("#rollout-card").content.firstElementChild.cloneNode(true);
+  const title = card.querySelector("h4");
+  const context = card.querySelector(".rollout-context");
+  const players = [...card.querySelectorAll("video")];
+  const play = card.querySelector(".rollout-play");
+  const error = card.querySelector(".rollout-error");
+
+  card.id = "rollout-" + task;
+  title.id = card.id + "-title";
+  setRolloutText(title, [en, zhTitle]);
+  if (note) setRolloutText(context, note);
+  else context.hidden = true;
+
+  function startVideo(video) {
+    video.controls = true;
+    video.nextElementSibling.hidden = true;
     return video.play();
-  }));
-  if (results.some(result => result.status === "rejected" && result.reason?.name !== "AbortError")) {
-    rolloutError.hidden = false;
   }
-});
-showRollout("SIMPLE");
+
+  function updatePlaybackLabel() {
+    const playing = players.some(video => !video.paused && !video.ended);
+    const label = local(playing ? ["Pause both", "暂停双视角"] : ["Play both", "播放双视角"]);
+    writeText(play.querySelector("span"), label);
+    play.setAttribute("aria-label", label + " · " + local([en, zhTitle]));
+    players.forEach((video, index) => {
+      const view = index ? ["Play third person", "播放第三视角"] : ["Play first person", "播放第一视角"];
+      video.nextElementSibling.setAttribute("aria-label", local(view) + " · " + local([en, zhTitle]));
+    });
+  }
+
+  players.forEach((video, index) => {
+    const view = index ? "third" : "first";
+    const label = video.closest("figure").querySelector("figcaption");
+    label.id = card.id + "-" + view;
+    video.setAttribute("aria-labelledby", title.id + " " + label.id);
+    const path = group + "/" + task + "/" + view + "_person_" + outcome;
+    video.src = asset("media/rollouts/" + path + ".mp4");
+    video.dataset.poster = "assets/rollout-posters/" + path + ".jpg";
+    if (rolloutPosterObserver) rolloutPosterObserver.observe(video);
+    else video.poster = asset(video.dataset.poster);
+    video.nextElementSibling.addEventListener("click", () => {
+      startVideo(video).catch(() => { error.hidden = false; });
+      video.focus({preventScroll:true});
+    });
+    for (const event of ["play", "pause", "ended"]) video.addEventListener(event, updatePlaybackLabel);
+    video.addEventListener("error", () => { error.hidden = false; });
+  });
+
+  play.addEventListener("click", async () => {
+    if (players.some(video => !video.paused && !video.ended)) {
+      players.forEach(video => video.pause());
+      return;
+    }
+    const time = players.every(video => !video.ended) ? players[0].currentTime : 0;
+    const results = await Promise.allSettled(players.map(video => {
+      video.currentTime = time;
+      return startVideo(video);
+    }));
+    if (results.some(result => result.status === "rejected" && result.reason?.name !== "AbortError")) {
+      error.hidden = false;
+    }
+  });
+  rolloutPlaybackLabels.push(updatePlaybackLabel);
+  return card;
+}
+
+for (const [name, group] of Object.entries(rolloutGroups)) {
+  const section = document.createElement("section");
+  section.className = "rollout-group";
+  section.id = "rollouts-" + name;
+  const heading = document.createElement("h3");
+  heading.id = section.id + "-title";
+  section.setAttribute("aria-labelledby", heading.id);
+  setRolloutText(heading, name === "Examples" ? ["Examples", "诊断示例"] : [name, name]);
+  section.append(heading);
+  if (group.context) {
+    const context = document.createElement("p");
+    context.className = "rollout-group-context";
+    setRolloutText(context, group.context);
+    section.append(context);
+  }
+  const grid = document.createElement("div");
+  grid.className = "rollout-grid";
+  grid.append(...group.tasks.map(task => createRolloutCard(name, task)));
+  section.append(grid);
+  $("#rollout-groups").append(section);
+}
 
 $("#layout-link").addEventListener("click", () => {
   taskNoise = 0;
@@ -511,7 +549,7 @@ function setLanguage(useChinese) {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   translations.forEach(update => update());
   setScene(scene);
-  updateRolloutLabels();
+  rolloutPlaybackLabels.forEach(update => update());
   renderNoise();
   renderTasks();
   renderResults(condition);
@@ -520,7 +558,7 @@ function setLanguage(useChinese) {
 }
 // Keep the same visible paragraph or table in view when line heights change.
 $("#language").onclick = () => {
-  const blocks = all("main section, .synopsis, .abstract-text, .highlights, .study-break, .steps, .plate, .task-study, #tasks table, .noise-study, .noise-grid, .study-split, .fold, .fold[open] table, .protocols, .limits, #conditions, .rollout-viewer, .gallery-grid");
+  const blocks = all("main section, .synopsis, .abstract-text, .highlights, .study-break, .steps, .plate, .task-study, #tasks table, .noise-study, .noise-grid, .study-split, .fold, .fold[open] table, .protocols, .limits, #conditions, .rollout-card, .gallery-grid");
   const top = $(".header").getBoundingClientRect().bottom;
   const target = top + Math.min(88, innerHeight * .13);
   const anchor = blocks.filter(el => el.getBoundingClientRect().top <= target).at(-1) || $("#overview");

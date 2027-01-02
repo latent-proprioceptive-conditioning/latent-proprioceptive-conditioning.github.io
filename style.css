@@ -38,7 +38,7 @@ h3{font-size:1.48rem;letter-spacing:-.016em}
 p{font-size:1.16rem;color:var(--body);text-wrap:pretty}
 html[lang=zh-CN] p:not(.eyebrow){line-height:1.85;font-size:1.075rem}
 html[lang=zh-CN] :is(h2,h3){letter-spacing:.015em;line-height:1.3}
-.header{position:sticky;top:0;z-index:5;margin-bottom:calc(-1 * var(--bar));border-bottom:1px solid transparent}
+.header{position:sticky;top:0;z-index:5;margin-bottom:calc(-1 * var(--bar));border-bottom:1px solid transparent;font-family:Inter,"Segoe UI",system-ui,sans-serif}
 .header.scrolled{background:rgb(252 251 248/.62);border-bottom-color:#d8ddd759;backdrop-filter:blur(16px)}
 .header.scrolled .bar nav a:not(:hover):not([aria-current]){color:#30394b}
 .bar,.bar nav,.bar nav a,.brand,.options,.language,.actions,.btn,.zoom-mark,.expand-icon,.demo-select,#phases,.text-link,.result-tabs,.plot-head,.key,.key span,.footer-row,.viewer-tools,.round,#sequence,.gallery-title,.gallery-name{display:flex;align-items:center}
@@ -339,13 +339,6 @@ body:has(dialog[open]){overflow:hidden}
   font-weight:400 700;
   font-display:swap;
 }
-@font-face{
-  font-family:Inter;
-  src:url("assets/inter-latin-italic.woff2") format("woff2");
-  font-style:italic;
-  font-weight:500 700;
-  font-display:swap;
-}
 :root{--paper:#fcfbf8;--soft:#e6efe9;--line:#d7dfd9;--accent:#386b61;--measure:min(1300px,88vw)}
 .bar,.reel-inner{width:var(--measure)}
 .shade{background:#f5f6f2}
@@ -353,9 +346,9 @@ body:has(dialog[open]){overflow:hidden}
 .cover{position:relative;isolation:isolate;background:#f2f3ed;display:flex;align-items:center;min-height:calc(var(--bar) + clamp(485px,42vw,660px));padding-top:var(--bar)}
 .cover-copy{--cover-sans:Inter,"Segoe UI",system-ui,sans-serif;z-index:1;position:relative;width:52%;margin-left:calc((100% - var(--measure)) / 2);padding:clamp(32px,3vw,56px) 0;pointer-events:none}
 .cover-copy>*{pointer-events:auto;width:fit-content;max-width:100%}
-.monogram{display:flex;gap:14px;align-items:center;color:var(--accent);margin:0 0 15px}
-.monogram b{font:italic 700 clamp(2.25rem,3.3vw,3.25rem)/1 var(--cover-sans);letter-spacing:-.06em}
-.monogram i{font:italic 500 clamp(.95rem,1.2vw,1.15rem)/1.15 var(--cover-sans);border-left:1px solid #a4b9b1;padding:5px 0 5px 13px}
+.monogram{--mark-serif:"Times New Roman","Liberation Serif",Times,serif;display:flex;gap:14px;align-items:center;color:var(--accent);margin:0 0 15px}
+.monogram b{font:italic 700 clamp(2.25rem,3.3vw,3.25rem)/1 var(--mark-serif);letter-spacing:-.04em}
+.monogram i{font:italic 700 clamp(.95rem,1.2vw,1.15rem)/1.15 var(--mark-serif);border-left:1px solid #a4b9b1;padding:5px 0 5px 13px}
 h1{font:700 clamp(1.85rem,2.85vw,2.6rem)/1.12 var(--cover-sans);letter-spacing:-.035em}
 h1 em,h1 span{display:block}
 h1 em{font-style:normal;color:var(--accent)}
